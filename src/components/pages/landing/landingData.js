@@ -38,10 +38,11 @@ import {
 
 export { SITE } from "@/components/pages/public/publicData";
 
-export const LANDING_BASE = "/landing";
+/** The landing site is served from the site root: "/", "/guide", "/contact". */
+export const LANDING_BASE = "";
 
 export const NAV_LINKS = [
-  { href: LANDING_BASE, label: "Home" },
+  { href: "/", label: "Home" },
   { href: `${LANDING_BASE}/guide`, label: "How it works" },
 ];
 
@@ -49,17 +50,17 @@ export const NAV_MENUS = [
   {
     label: "Platform",
     items: [
-      { label: "Toolkit", href: `${LANDING_BASE}#toolkit` },
-      { label: "Who it is for", href: `${LANDING_BASE}#audience` },
-      { label: "Three simple steps", href: `${LANDING_BASE}#steps` },
+      { label: "Toolkit", href: `/#toolkit` },
+      { label: "Who it is for", href: `/#audience` },
+      { label: "Three simple steps", href: `/#steps` },
     ],
   },
   {
     label: "Why Loyanox",
     items: [
-      { label: "Real project experience", href: `${LANDING_BASE}#experience` },
-      { label: "Platform integrity", href: `${LANDING_BASE}#why` },
-      { label: "Role workspaces", href: `${LANDING_BASE}#roles` },
+      { label: "Real project experience", href: `/#experience` },
+      { label: "Platform integrity", href: `/#why` },
+      { label: "Role workspaces", href: `/#roles` },
     ],
   },
 ];

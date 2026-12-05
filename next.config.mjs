@@ -9,6 +9,14 @@ const securityHeaders = [
 
 const nextConfig = {
   poweredByHeader: false,
+  // The landing site now lives at the root. Keep old /landing links and bookmarks working.
+  async redirects() {
+    return [
+      { source: "/landing", destination: "/", permanent: true },
+      { source: "/landing/:path*", destination: "/:path*", permanent: true },
+    ];
+  },
+
   async headers() {
     return [{ source: "/:path*", headers: securityHeaders }];
   },

@@ -42,10 +42,10 @@ export default function LandingFooter() {
           <div>
             <h3 className={heading}>Quick Links</h3>
             <ul className="mt-3 space-y-2">
-              <li><Link href={LANDING_BASE} className={link}>Home</Link></li>
+              <li><Link href="/" className={link}>Home</Link></li>
               <li><Link href={`${LANDING_BASE}/guide`} className={link}>How it works</Link></li>
-              <li><Link href={`${LANDING_BASE}#toolkit`} className={link}>Platform toolkit</Link></li>
-              <li><Link href={`${LANDING_BASE}#roles`} className={link}>Role workspaces</Link></li>
+              <li><Link href={`/#toolkit`} className={link}>Platform toolkit</Link></li>
+              <li><Link href={`/#roles`} className={link}>Role workspaces</Link></li>
               <li><Link href="/auth/login" className={link}>Login</Link></li>
               <li><Link href="/auth/register" className={link}>Create Account</Link></li>
             </ul>
@@ -56,7 +56,7 @@ export default function LandingFooter() {
             <ul className="mt-3 space-y-2">
               <li><Link href={`${LANDING_BASE}/contact`} className={`${link} inline-flex items-center gap-1.5`}><MessageCircle className="h-3.5 w-3.5 text-primary-600 dark:text-tertiary-300" /> Contact Support</Link></li>
               <li><Link href={`${LANDING_BASE}/contact#faq`} className={link}>Frequently Asked Questions</Link></li>
-              <li><Link href={`${LANDING_BASE}#why`} className={`${link} inline-flex items-center gap-1.5`}><ShieldCheck className="h-3.5 w-3.5 text-primary-600 dark:text-tertiary-300" /> Trust &amp; Safety</Link></li>
+              <li><Link href={`/#why`} className={`${link} inline-flex items-center gap-1.5`}><ShieldCheck className="h-3.5 w-3.5 text-primary-600 dark:text-tertiary-300" /> Trust &amp; Safety</Link></li>
               <li><a href={`mailto:${SITE.email}`} className={link}>Email the team</a></li>
               <li>
                 <a href={SITE.servicesUrl} target="_blank" rel="noopener noreferrer" className={`${link} inline-flex items-center gap-1.5`}>

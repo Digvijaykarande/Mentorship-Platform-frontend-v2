@@ -18,7 +18,7 @@ import { LANDING_BASE, NAV_LINKS, NAV_MENUS } from "./landingData";
 
 export function LandingBrand({ light = false, className }) {
   return (
-    <Link href={LANDING_BASE} className={cn("inline-flex items-center gap-2.5", className)} aria-label="Loyanox Mentor Platform home">
+    <Link href="/" className={cn("inline-flex items-center gap-2.5", className)} aria-label="Loyanox Mentor Platform home">
       <span className="flex h-9 w-9 items-center justify-center rounded-lg bg-primary-700 text-sm font-bold text-white shadow-sm">L</span>
       <span className="leading-tight">
         <span className={cn("block text-[15px] font-bold tracking-tight", light ? "text-white" : "text-foreground")}>

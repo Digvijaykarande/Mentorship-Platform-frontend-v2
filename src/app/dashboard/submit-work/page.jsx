@@ -66,13 +66,9 @@ export default function SubmitWorkPage() {
     router,
     resetFilters,
     setSelectedId,
-    dialogSubmission: submissions.find((s) => s.id === handlers?.dialog?.submissionId) || null,
   });
 
-  const dialogSubmission = useMemo(
-    () => submissions.find((s) => s.id === handlers.dialog.submissionId) || null,
-    [submissions, handlers.dialog.submissionId],
-  );
+  const { dialogSubmission } = handlers;
 
   // Links from other pages:
   useEffect(() => {

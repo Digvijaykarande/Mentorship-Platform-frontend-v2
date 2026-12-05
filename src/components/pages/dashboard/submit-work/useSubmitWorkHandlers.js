@@ -1,4 +1,4 @@
-import { useRef, useState, useEffect } from "react";
+import { useMemo, useRef, useState, useEffect } from "react";
 import { uploadFile } from "@/lib/api";
 
 /** Files already stored keep their link; newly picked files are uploaded first. */
@@ -28,7 +28,6 @@ export function useSubmitWorkHandlers({
   router,
   resetFilters,
   setSelectedId,
-  dialogSubmission,
 }) {
   const [dialog, setDialog] = useState({
     open: false,
@@ -41,6 +40,12 @@ export function useSubmitWorkHandlers({
   const [confirm, setConfirm] = useState(null);
   const [toast, setToast] = useState(null);
   const busy = useRef(false);
+
+  // Derived here (not in the page) so it can read `dialog` without referencing the hook's own result.
+  const dialogSubmission = useMemo(
+    () => submissions.find((s) => s.id === dialog.submissionId) || null,
+    [submissions, dialog.submissionId],
+  );
 
   useEffect(() => {
     if (!toast) return undefined;
@@ -167,6 +172,7 @@ export function useSubmitWorkHandlers({
 
   return {
     dialog,
+    dialogSubmission,
     setDialog,
     confirm,
     setConfirm,

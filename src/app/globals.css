@@ -7,7 +7,9 @@
 @theme inline {
   --color-background: var(--background);
   --color-foreground: var(--foreground);
-  --font-sans: var(--font-poppins), ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
+  --font-sans:
+    var(--font-poppins), ui-sans-serif, system-ui, -apple-system,
+    BlinkMacSystemFont, "Segoe UI", Roboto, "Helvetica Neue", Arial, sans-serif;
   --font-mono: var(--font-poppins);
   --font-heading: var(--font-sans);
 
@@ -222,7 +224,7 @@
   }
 }
 
-button{
+button {
   cursor: pointer;
 }
 
@@ -254,86 +256,294 @@ body,
 
 /* ---------- Admin wizard dialogs: step transitions ---------- */
 @keyframes admin-step-forward {
-  from { opacity: 0; transform: translateX(18px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes admin-step-back {
-  from { opacity: 0; transform: translateX(-18px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(-18px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
 @keyframes admin-pop {
-  0% { opacity: 0; transform: scale(0.6) rotate(-6deg); }
-  60% { opacity: 1; transform: scale(1.06) rotate(0deg); }
-  100% { transform: scale(1) rotate(0deg); }
+  0% {
+    opacity: 0;
+    transform: scale(0.6) rotate(-6deg);
+  }
+  60% {
+    opacity: 1;
+    transform: scale(1.06) rotate(0deg);
+  }
+  100% {
+    transform: scale(1) rotate(0deg);
+  }
 }
 @keyframes admin-shake {
-  0%, 100% { transform: translateX(0); }
-  20% { transform: translateX(-5px); }
-  40% { transform: translateX(4px); }
-  60% { transform: translateX(-3px); }
-  80% { transform: translateX(2px); }
+  0%,
+  100% {
+    transform: translateX(0);
+  }
+  20% {
+    transform: translateX(-5px);
+  }
+  40% {
+    transform: translateX(4px);
+  }
+  60% {
+    transform: translateX(-3px);
+  }
+  80% {
+    transform: translateX(2px);
+  }
 }
-.admin-step-forward { animation: admin-step-forward 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.admin-step-back { animation: admin-step-back 320ms cubic-bezier(0.22, 1, 0.36, 1) both; }
-.admin-pop { animation: admin-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both; }
-.admin-shake { animation: admin-shake 380ms ease-in-out; }
+.admin-step-forward {
+  animation: admin-step-forward 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.admin-step-back {
+  animation: admin-step-back 320ms cubic-bezier(0.22, 1, 0.36, 1) both;
+}
+.admin-pop {
+  animation: admin-pop 520ms cubic-bezier(0.22, 1, 0.36, 1) 120ms both;
+}
+.admin-shake {
+  animation: admin-shake 380ms ease-in-out;
+}
 @media (prefers-reduced-motion: reduce) {
-  .admin-step-forward, .admin-step-back, .admin-pop, .admin-shake { animation: none; }
+  .admin-step-forward,
+  .admin-step-back,
+  .admin-pop,
+  .admin-shake {
+    animation: none;
+  }
 }
 
 /* ---------- Intern dashboard: entrance motion ---------- */
-:root { --motion-ease: cubic-bezier(0.22, 1, 0.36, 1); }
+:root {
+  --motion-ease: cubic-bezier(0.22, 1, 0.36, 1);
+}
 
 @keyframes dash-rise {
-  from { opacity: 0; transform: translateY(14px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
 @keyframes dash-rise-sm {
-  from { opacity: 0; transform: translateY(8px); }
-  to { opacity: 1; transform: translateY(0); }
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
 }
-@keyframes dash-fade { from { opacity: 0; } to { opacity: 1; } }
+@keyframes dash-fade {
+  from {
+    opacity: 0;
+  }
+  to {
+    opacity: 1;
+  }
+}
 @keyframes dash-slide-in {
-  from { opacity: 0; transform: translateX(14px); }
-  to { opacity: 1; transform: translateX(0); }
+  from {
+    opacity: 0;
+    transform: translateX(14px);
+  }
+  to {
+    opacity: 1;
+    transform: translateX(0);
+  }
 }
-@keyframes bar-grow { from { width: 0; } }
-@keyframes ring-draw { from { stroke-dasharray: 0, 100; } }
+@keyframes bar-grow {
+  from {
+    width: 0;
+  }
+}
+@keyframes ring-draw {
+  from {
+    stroke-dasharray: 0, 100;
+  }
+}
 
 /* Route change: a soft fade for the whole page. */
-.page-enter { animation: dash-fade 280ms ease-out both; }
+.page-enter {
+  animation: dash-fade 280ms ease-out both;
+}
 
 /* Children of a .stagger container rise in one after another (sections, cards, grids). */
-.stagger > * { animation: dash-rise 560ms var(--motion-ease) backwards; }
+.stagger > * {
+  animation: dash-rise 560ms var(--motion-ease) backwards;
+}
 /* .stagger-list: tighter version for rows inside lists. */
-.stagger-list > * { animation: dash-rise-sm 420ms var(--motion-ease) backwards; }
+.stagger-list > * {
+  animation: dash-rise-sm 420ms var(--motion-ease) backwards;
+}
 
-.stagger > :nth-child(1), .stagger-list > :nth-child(1) { animation-delay: 0ms; }
-.stagger > :nth-child(2) { animation-delay: 70ms; }
-.stagger > :nth-child(3) { animation-delay: 140ms; }
-.stagger > :nth-child(4) { animation-delay: 210ms; }
-.stagger > :nth-child(5) { animation-delay: 280ms; }
-.stagger > :nth-child(6) { animation-delay: 350ms; }
-.stagger > :nth-child(7) { animation-delay: 420ms; }
-.stagger > :nth-child(n+8) { animation-delay: 480ms; }
-.stagger-list > :nth-child(2) { animation-delay: 40ms; }
-.stagger-list > :nth-child(3) { animation-delay: 80ms; }
-.stagger-list > :nth-child(4) { animation-delay: 120ms; }
-.stagger-list > :nth-child(5) { animation-delay: 160ms; }
-.stagger-list > :nth-child(6) { animation-delay: 200ms; }
-.stagger-list > :nth-child(7) { animation-delay: 240ms; }
-.stagger-list > :nth-child(8) { animation-delay: 280ms; }
-.stagger-list > :nth-child(n+9) { animation-delay: 320ms; }
+.stagger > :nth-child(1),
+.stagger-list > :nth-child(1) {
+  animation-delay: 0ms;
+}
+.stagger > :nth-child(2) {
+  animation-delay: 70ms;
+}
+.stagger > :nth-child(3) {
+  animation-delay: 140ms;
+}
+.stagger > :nth-child(4) {
+  animation-delay: 210ms;
+}
+.stagger > :nth-child(5) {
+  animation-delay: 280ms;
+}
+.stagger > :nth-child(6) {
+  animation-delay: 350ms;
+}
+.stagger > :nth-child(7) {
+  animation-delay: 420ms;
+}
+.stagger > :nth-child(n + 8) {
+  animation-delay: 480ms;
+}
+.stagger-list > :nth-child(2) {
+  animation-delay: 40ms;
+}
+.stagger-list > :nth-child(3) {
+  animation-delay: 80ms;
+}
+.stagger-list > :nth-child(4) {
+  animation-delay: 120ms;
+}
+.stagger-list > :nth-child(5) {
+  animation-delay: 160ms;
+}
+.stagger-list > :nth-child(6) {
+  animation-delay: 200ms;
+}
+.stagger-list > :nth-child(7) {
+  animation-delay: 240ms;
+}
+.stagger-list > :nth-child(8) {
+  animation-delay: 280ms;
+}
+.stagger-list > :nth-child(n + 9) {
+  animation-delay: 320ms;
+}
 
 /* Detail panels that swap when a different item is selected. */
-.panel-enter { animation: dash-slide-in 360ms var(--motion-ease) both; }
+.panel-enter {
+  animation: dash-slide-in 360ms var(--motion-ease) both;
+}
 
 /* Progress bars fill from zero; rings draw in. */
-.bar-grow { animation: bar-grow 900ms var(--motion-ease) 200ms backwards; }
-[data-slot="progress-indicator"] { animation: bar-grow 900ms var(--motion-ease) 200ms backwards; }
-.ring-draw { animation: ring-draw 1000ms var(--motion-ease) 200ms backwards; }
+.bar-grow {
+  animation: bar-grow 900ms var(--motion-ease) 200ms backwards;
+}
+[data-slot="progress-indicator"] {
+  animation: bar-grow 900ms var(--motion-ease) 200ms backwards;
+}
+.ring-draw {
+  animation: ring-draw 1000ms var(--motion-ease) 200ms backwards;
+}
 
 @media (prefers-reduced-motion: reduce) {
-  .page-enter, .stagger > *, .stagger-list > *, .panel-enter,
-  .bar-grow, [data-slot="progress-indicator"], .ring-draw { animation: none; }
+  .page-enter,
+  .stagger > *,
+  .stagger-list > *,
+  .panel-enter,
+  .bar-grow,
+  [data-slot="progress-indicator"],
+  .ring-draw {
+    animation: none;
+  }
+}
+
+/* ---------- Motion tokens ---------- */
+@theme {
+  --ease-out-expo: cubic-bezier(0.16, 1, 0.3, 1);
+  --ease-spring: cubic-bezier(0.34, 1.56, 0.64, 1);
+}
+
+/* ---------- Keyframes ---------- */
+@keyframes float {
+  0%,
+  100% {
+    transform: translateY(0);
+  }
+  50% {
+    transform: translateY(-12px);
+  }
+}
+@keyframes drift {
+  0%,
+  100% {
+    transform: translate(0, 0) scale(1);
+  }
+  33% {
+    transform: translate(30px, -20px) scale(1.05);
+  }
+  66% {
+    transform: translate(-20px, 25px) scale(0.96);
+  }
+}
+@keyframes gradient-shift {
+  0%,
+  100% {
+    background-position: 0% 50%;
+  }
+  50% {
+    background-position: 100% 50%;
+  }
+}
+@keyframes draw-line {
+  from {
+    stroke-dashoffset: 1200;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* ---------- Utility classes used by LandingBits / HeroVisual ---------- */
+.anim-float {
+  animation: float 7s ease-in-out infinite;
+}
+.anim-drift {
+  animation: drift 22s ease-in-out infinite;
+}
+.anim-drift-slow {
+  animation: drift 40s ease-in-out infinite;
+}
+.anim-gradient {
+  animation: gradient-shift 8s ease-in-out infinite;
+}
+.anim-path-draw {
+  stroke-dasharray: 1200;
+  animation: draw-line 2.4s var(--ease-out-expo, ease-out) forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 0.01ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 0.01ms !important;
+    scroll-behavior: auto !important;
+  }
 }

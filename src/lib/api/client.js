@@ -9,7 +9,11 @@
  *   `apiRequest` returns { data, meta } when pagination/meta is needed.
  */
 
-export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || "http://localhost:5000/api").replace(/\/$/, "");
+// In production the browser talks to "/api" on this site's own domain; next.config.mjs proxies it to
+// the backend. That keeps the refresh-token cookie first-party, so it survives a page reload
+// (browsers block third-party cookies between e.g. *.netlify.app and *.onrender.com).
+const DEFAULT_API_URL = process.env.NODE_ENV === "production" ? "/api" : "http://localhost:5000/api";
+export const API_BASE_URL = (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL).replace(/\/$/, "");
 
 export class ApiError extends Error {
   constructor(message, status = 500, { code, details } = {}) {
@@ -76,16 +80,31 @@ const toError = ({ status, json }) =>
 
 let refreshing = null;
 
-/** Exchanges the refresh cookie for a new access token. Resolves to the session or null. */
+const sleep = (ms) => new Promise((resolve) => setTimeout(resolve, ms));
+const RETRY_DELAYS = [1500, 3500, 7000];
+
+/**
+ * Exchanges the refresh cookie for a new access token. Resolves to the session or null.
+ * Only a real "no valid session" answer (401/403) ends the session; a network error or 5xx
+ * (e.g. the backend waking up) is retried a few times so a reload does not log people out.
+ */
 export function refreshSession() {
   if (!refreshing) {
     refreshing = (async () => {
       try {
-        const res = await send("/auth/refresh", { method: "POST", auth: false });
-        if (!res.ok) return null;
-        accessToken = res.json.data.accessToken;
-        return res.json.data;
-      } catch {
+        for (let attempt = 0; attempt <= RETRY_DELAYS.length; attempt += 1) {
+          try {
+            const res = await send("/auth/refresh", { method: "POST", auth: false });
+            if (res.ok && res.json?.data?.accessToken) {
+              accessToken = res.json.data.accessToken;
+              return res.json.data;
+            }
+            if (res.status < 500) return null;
+          } catch {
+            // network error: retry below
+          }
+          if (attempt < RETRY_DELAYS.length) await sleep(RETRY_DELAYS[attempt]);
+        }
         return null;
       } finally {
         setTimeout(() => {

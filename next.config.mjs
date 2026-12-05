@@ -7,6 +7,14 @@ const securityHeaders = [
   { key: "Strict-Transport-Security", value: "max-age=63072000; includeSubDomains" },
 ];
 
+// Backend the "/api/*" proxy forwards to (server-side only, no trailing slash, no "/api").
+const BACKEND_URL = (
+  process.env.BACKEND_URL ||
+  (process.env.NODE_ENV === "production"
+    ? "https://mentorship-platform-backend-v2.onrender.com"
+    : "http://localhost:5000")
+).replace(/\/$/, "");
+
 const nextConfig = {
   poweredByHeader: false,
   // The landing site now lives at the root. Keep old /landing links and bookmarks working.
@@ -15,6 +23,11 @@ const nextConfig = {
       { source: "/landing", destination: "/", permanent: true },
       { source: "/landing/:path*", destination: "/:path*", permanent: true },
     ];
+  },
+
+  // Same-origin API proxy: the browser calls /api/... on this site, Next forwards it to the backend.
+  async rewrites() {
+    return [{ source: "/api/:path*", destination: `${BACKEND_URL}/api/:path*` }];
   },
 
   async headers() {

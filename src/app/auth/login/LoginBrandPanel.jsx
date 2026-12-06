@@ -1,5 +1,7 @@
 import Link from "next/link";
 import { BadgeCheck, GitPullRequest, MessageSquareText, Quote, TrendingUp } from "lucide-react";
+import DemoCredentials from "./DemoCredentials";
+
 
 const HIGHLIGHTS = [
   {
@@ -22,7 +24,7 @@ const HIGHLIGHTS = [
 const SHORT = "[@media(max-height:700px)]:hidden";
 const VERY_SHORT = "[@media(max-height:620px)]:hidden";
 
-export default function LoginBrandPanel() {
+export default function LoginBrandPanel({ onFill }) {
   return (
     <aside className="relative hidden min-h-0 overflow-hidden bg-[#101426] p-8 text-white lg:flex lg:flex-col lg:justify-between xl:p-10">
       <div className="pointer-events-none absolute -right-24 -top-32 h-96 w-96 rounded-full bg-primary-500/20 blur-3xl" />
@@ -57,6 +59,11 @@ export default function LoginBrandPanel() {
         </Link>
       </div>
 
+      {/* Demo accounts */}
+      <div className="relative w-full max-w-sm">
+        <DemoCredentials variant="dark" onFill={onFill} />
+      </div>
+      
       <div className="relative max-w-lg">
         <span className="inline-flex items-center gap-1.5 rounded-full border border-white/15 bg-white/10 px-3 py-1 text-[11px] font-medium text-primary-100">
           <span className="h-1.5 w-1.5 animate-pulse rounded-full bg-cyan-300" />

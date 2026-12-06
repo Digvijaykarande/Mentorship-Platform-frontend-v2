@@ -6,7 +6,7 @@ import { useRouter } from "next/navigation";
 import { homeFor, useAuth } from "@/lib/auth/AuthProvider";
 import LoginBrandPanel from "./LoginBrandPanel";
 import LoginForm from "./LoginForm";
-
+import DemoCredentials from "./DemoCredentials";
 const EMAIL_RE = /^[^\s@]+@[^\s@]+\.[^\s@]+$/;
 
 /** Only follow same-site paths from ?next= so the login page cannot be used for open redirects. */
@@ -53,17 +53,32 @@ export default function LoginPage() {
     setLoading(true);
     setFormError("");
     try {
-      const user = await login({ email: form.email.trim(), password: form.password, remember: form.remember });
+      const user = await login({
+        email: form.email.trim(),
+        password: form.password,
+        remember: form.remember,
+      });
       router.push(safeNext() ?? homeFor(user));
     } catch (error) {
-      setFormError(error?.message || "We couldn't sign you in. Check your details and try again.");
+      setFormError(
+        error?.message ||
+          "We couldn't sign you in. Check your details and try again.",
+      );
       setLoading(false);
     }
   };
 
   const handleSocial = (provider) => {
     const name = provider === "github" ? "GitHub" : "Google";
-    setFormError(`${name} sign-in isn't available yet. Please use your email and password.`);
+    setFormError(
+      `${name} sign-in isn't available yet. Please use your email and password.`,
+    );
+  };
+
+  const fillDemo = ({ email, password }) => {
+    setForm((f) => ({ ...f, email, password }));
+    setErrors({});
+    setFormError("");
   };
 
   return (
@@ -104,7 +119,7 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <LoginForm
+              <LoginForm onFill={fillDemo}
                 form={form}
                 errors={errors}
                 formError={formError}
@@ -114,6 +129,8 @@ export default function LoginPage() {
                 handleSocial={handleSocial}
                 setForm={setForm}
               />
+
+              <DemoCredentials onFill={fillDemo} />
 
               <p className="mt-4 text-center text-sm text-slate-500 dark:text-slate-400">
                 New to Loyanox?{" "}

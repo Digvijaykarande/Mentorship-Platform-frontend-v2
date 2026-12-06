@@ -38,7 +38,7 @@ export default function LoginForm({
   return (
     <div className="rounded-2xl border border-slate-200/80 bg-white p-4 shadow-[0_18px_55px_-30px_rgba(15,23,42,0.35)] sm:p-5 dark:border-slate-800 dark:bg-slate-900">
       {/* Social login */}
-      <div className="grid grid-cols-2 gap-2.5">
+      {/* <div className="grid grid-cols-2 gap-2.5">
         <Button
           type="button"
           variant="outline"
@@ -61,7 +61,7 @@ export default function LoginForm({
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
         or continue with email
         <span className="h-px flex-1 bg-slate-200 dark:bg-slate-800" />
-      </div>
+      </div> */}
 
       <form onSubmit={handleSubmit} noValidate className="space-y-3">
         {formError && (

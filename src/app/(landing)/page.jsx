@@ -15,6 +15,7 @@ export const metadata = {
   description: "Guided, real-project internships with mentor feedback and visible progress, built by Loyanox.",
 };
 
+
 export default function LandingHomePage() {
   return (
     <>

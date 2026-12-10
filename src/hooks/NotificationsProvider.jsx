@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useState } from "react";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
 import { AlertCircle, Award, BellRing, CheckCircle2, FolderKanban, MessageSquare, Upload, UserCheck } from "lucide-react";
-import { notificationsApi } from "@/lib/api";
+import { ApiError, notificationsApi } from "@/lib/api";
+import { enqueue } from "@/lib/offline/outbox";
 import { useAuth } from "@/lib/auth/AuthProvider";
 import { toUiNotification } from "@/lib/workspace/adapters";
 
@@ -27,59 +29,76 @@ const ICONS = {
 };
 
 const NotificationsContext = createContext(null);
+const EMPTY = [];
+const networkDown = (error) => error instanceof ApiError && error.status === 0;
 
 export function NotificationsProvider({ children }) {
-  const { isAuthenticated } = useAuth();
-  const [items, setItems] = useState([]);
+  const { user, status } = useAuth();
+  const queryClient = useQueryClient();
+  const userId = user?.id ?? user?._id;
+  const verified = status === "authenticated";
+  const queryKey = useMemo(() => ["notifications", userId ?? null], [userId]);
 
-  const load = useCallback(async () => {
-    try {
-      const list = await notificationsApi.list();
-      setItems(list.map(toUiNotification));
-    } catch {
-      // Notifications are non-critical; keep what we already show and retry on the next tick.
-    }
-  }, []);
+  // Notifications are non-critical: a failed refresh keeps what is already on screen.
+  const { data: items = EMPTY } = useQuery({
+    queryKey,
+    enabled: Boolean(userId) && verified,
+    queryFn: async () => (await notificationsApi.list()).map(toUiNotification),
+    staleTime: 20_000,
+    refetchInterval: POLL_MS,
+    refetchIntervalInBackground: false,
+    meta: { persist: true },
+  });
 
-  useEffect(() => {
-    if (!isAuthenticated) return undefined;
-    load();
-    const tick = () => document.visibilityState === "visible" && load();
-    const timer = setInterval(tick, POLL_MS);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, [isAuthenticated, load]);
+  const load = useCallback(() => queryClient.refetchQueries({ queryKey }), [queryClient, queryKey]);
 
-  /** Update the screen first, tell the server, and put things back if the server says no. */
+  /**
+   * Update the screen first, tell the server, and put things back if the server says no.
+   * With `queued`, a lost connection keeps the change and sends it later instead of undoing it.
+   */
   const optimistic = useCallback(
-    async (apply, request) => {
-      let previous;
-      setItems((current) => {
-        previous = current;
-        return apply(current);
-      });
+    async (apply, request, queued) => {
+      const previous = queryClient.getQueryData(queryKey) ?? EMPTY;
+      queryClient.setQueryData(queryKey, apply(previous));
+      const queue = () => enqueue({ userId, ...queued });
+      if (queued && (!verified || (typeof navigator !== "undefined" && navigator.onLine === false))) {
+        await queue();
+        return;
+      }
       try {
         await request();
-      } catch {
-        setItems(previous);
+      } catch (error) {
+        if (queued && networkDown(error)) await queue();
+        else queryClient.setQueryData(queryKey, previous);
       }
     },
-    [],
+    [queryClient, queryKey, userId, verified],
   );
 
   const toggleRead = useCallback(
-    (id) => optimistic((list) => list.map((n) => (n.id === id ? { ...n, unread: !n.unread } : n)), () => notificationsApi.toggleRead(id)),
-    [optimistic],
+    (id) => {
+      const current = (queryClient.getQueryData(queryKey) ?? EMPTY).find((n) => n.id === id);
+      if (!current) return Promise.resolve();
+      const unread = !current.unread;
+      return optimistic(
+        (list) => list.map((n) => (n.id === id ? { ...n, unread } : n)),
+        () => notificationsApi.setRead(id, unread),
+        { type: "notification.read", entityId: id, payload: { unread } },
+      );
+    },
+    [optimistic, queryClient, queryKey],
   );
   const deleteNotification = useCallback(
     (id) => optimistic((list) => list.filter((n) => n.id !== id), () => notificationsApi.remove(id)),
     [optimistic],
   );
   const markAllRead = useCallback(
-    () => optimistic((list) => list.map((n) => ({ ...n, unread: false })), () => notificationsApi.markAllRead()),
+    () =>
+      optimistic(
+        (list) => list.map((n) => ({ ...n, unread: false })),
+        () => notificationsApi.markAllRead(),
+        { type: "notification.readAll", payload: {} },
+      ),
     [optimistic],
   );
   const clearAll = useCallback(() => optimistic(() => [], () => notificationsApi.clearAll()), [optimistic]);

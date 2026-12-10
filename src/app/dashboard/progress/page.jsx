@@ -13,8 +13,16 @@ import {
 } from "lucide-react";
 import { Badge } from "@/components/ui/badge";
 import { cn } from "@/lib/utils";
-import ProgressOverTime from "@/components/pages/dashboard/progress/ProgressOverTime";
-import OverallProgress from "@/components/pages/dashboard/progress/OverallProgress";
+import dynamic from "next/dynamic";
+
+// The chart library is large; load it only when this page opens, with a placeholder meanwhile.
+const ChartPlaceholder = () => <div className="h-72 animate-pulse rounded-2xl bg-slate-100 dark:bg-slate-800/60" />;
+const ProgressOverTime = dynamic(() => import("@/components/pages/dashboard/progress/ProgressOverTime"), {
+  loading: ChartPlaceholder,
+});
+const OverallProgress = dynamic(() => import("@/components/pages/dashboard/progress/OverallProgress"), {
+  loading: ChartPlaceholder,
+});
 import ProgressSummary from "@/components/pages/dashboard/progress/ProgressSummary";
 import Achievements from "@/components/pages/dashboard/progress/Achievements";
 import ProjectProgress from "@/components/pages/dashboard/progress/ProjectProgress";

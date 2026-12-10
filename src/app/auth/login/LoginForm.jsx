@@ -32,6 +32,7 @@ export default function LoginForm({
   handleSubmit,
   handleSocial,
   setForm,
+  serverWaking = false,
 }) {
   const [showPassword, setShowPassword] = useState(false);
 
@@ -173,6 +174,16 @@ export default function LoginForm({
             Keep me signed in on this device
           </Label>
         </div>
+
+        {serverWaking && (
+          <div
+            role="status"
+            className="flex items-start gap-2 rounded-xl bg-amber-50 px-3 py-2.5 text-xs font-medium text-amber-800 dark:bg-amber-500/10 dark:text-amber-300"
+          >
+            <Loader2 className="mt-0.5 h-3.5 w-3.5 shrink-0 animate-spin" />
+            Waking up the server after a quiet period. You can sign in now and it will continue as soon as it is ready.
+          </div>
+        )}
 
         <Button type="submit" disabled={loading} className={primaryButton}>
           {loading ? (

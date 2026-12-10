@@ -1,8 +1,10 @@
 "use client";
 
-import { createContext, useCallback, useContext, useEffect, useMemo, useRef, useState } from "react";
-import { adminApi, feedbackApi, projectsApi, submissionsApi, tasksApi, usersApi } from "@/lib/api";
+import { createContext, useCallback, useContext, useMemo } from "react";
+import { useQuery, useQueryClient } from "@tanstack/react-query";
+import { ApiError, feedbackApi, projectsApi, submissionsApi, tasksApi, usersApi, workspaceApi } from "@/lib/api";
 import { useAuth } from "@/lib/auth/AuthProvider";
+import { enqueue } from "@/lib/offline/outbox";
 import { refreshStorage } from "@/lib/storage";
 import {
   linkStepsToSubmissions,
@@ -19,74 +21,58 @@ const WorkspaceContext = createContext(null);
 const POLL_MS = 60_000;
 const EMPTY = { tasks: [], submissions: [], feedback: [], projects: [], interns: [], mentors: [], mentorOptions: [], overview: null };
 
+/** Turns the one-request answer into the shape the rest of the app uses; a section the server skipped keeps its last value. */
+function toRaw(data, previous) {
+  return {
+    tasks: data.tasks ?? previous.tasks,
+    submissions: data.submissions ?? previous.submissions,
+    feedback: data.feedback ?? previous.feedback,
+    projects: data.projects ?? previous.projects,
+    mentorOptions: data.mentorOptions ?? previous.mentorOptions,
+    interns: data.users ? data.users.filter((u) => u.role === "intern") : previous.interns,
+    mentors: data.users ? data.users.filter((u) => u.role === "mentor") : previous.mentors,
+    overview: data.overview ?? previous.overview,
+  };
+}
+
+const networkDown = (error) => error instanceof ApiError && error.status === 0;
+
 /**
- * The single source of truth for everything the signed-in person can see. It loads from the API
- * (scoped by role on the server), keeps the data fresh, and exposes the actions the pages call.
- * After every change the affected data is re-fetched, so the screen always shows what the server holds.
+ * The single source of truth for everything the signed-in person can see. One request loads it
+ * (scoped by role on the server), TanStack Query keeps it fresh and remembers it, and the last copy is
+ * saved on this device so the dashboard appears instantly after a reload and stays readable offline.
+ * After every change the data is re-fetched, so the screen always shows what the server holds.
  */
 export function WorkspaceProvider({ children }) {
-  const { user } = useAuth();
-  const isStaff = user?.role === "admin" || user?.role === "mentor";
-  const [raw, setRaw] = useState(EMPTY);
-  const [ready, setReady] = useState(false);
-  const [error, setError] = useState("");
-  const inFlight = useRef(null);
+  const { user, status } = useAuth();
+  const queryClient = useQueryClient();
+  const userId = user?.id ?? user?._id;
+  const verified = status === "authenticated";
+  const queryKey = useMemo(() => ["workspace", userId ?? null, user?.role ?? null], [userId, user?.role]);
 
-  const load = useCallback(async () => {
-    if (!user) return;
-    if (inFlight.current) return inFlight.current;
-    inFlight.current = (async () => {
-      const jobs = {
-        tasks: tasksApi.list(),
-        submissions: submissionsApi.list(),
-        feedback: feedbackApi.list(),
-        projects: projectsApi.list(),
-        mentorOptions: usersApi.mentors(),
-        ...(isStaff && { users: usersApi.list(), overview: adminApi.overview() }),
-      };
-      const keys = Object.keys(jobs);
-      const results = await Promise.allSettled(Object.values(jobs));
-      const next = {};
-      let failure = null;
-      results.forEach((r, i) => {
-        if (r.status === "fulfilled") next[keys[i]] = r.value;
-        else failure = failure ?? r.reason;
-      });
-      setRaw((prev) => ({
-        ...prev,
-        ...(next.tasks && { tasks: next.tasks }),
-        ...(next.submissions && { submissions: next.submissions }),
-        ...(next.feedback && { feedback: next.feedback }),
-        ...(next.projects && { projects: next.projects }),
-        ...(next.mentorOptions && { mentorOptions: next.mentorOptions }),
-        ...(next.users && {
-          interns: next.users.filter((u) => u.role === "intern"),
-          mentors: next.users.filter((u) => u.role === "mentor"),
-        }),
-        ...(next.overview && { overview: next.overview }),
-      }));
-      setError(failure ? failure.message || "Could not load your data." : "");
-      setReady(true);
-    })().finally(() => {
-      inFlight.current = null;
-    });
-    return inFlight.current;
-  }, [user, isStaff]);
+  const query = useQuery({
+    queryKey,
+    enabled: Boolean(userId) && verified,
+    queryFn: async () => {
+      const { data, failed } = await workspaceApi.get();
+      const previous = queryClient.getQueryData(queryKey) ?? EMPTY;
+      return { ...toRaw(data, previous), failed };
+    },
+    staleTime: 30_000,
+    refetchInterval: POLL_MS, // keeps the screen fresh when other people change things
+    refetchIntervalInBackground: false,
+    meta: { persist: true },
+  });
 
-  useEffect(() => {
-    load();
-  }, [load]);
+  const raw = query.data ?? EMPTY;
+  const ready = Boolean(query.data) || query.isError;
+  const error = query.isError && !query.data
+    ? query.error?.message || "Could not load your data."
+    : raw.failed?.length
+      ? "Some of your data could not be loaded."
+      : "";
 
-  // Keep the screen fresh when other people change things (mentor decisions, new assignments).
-  useEffect(() => {
-    const tick = () => document.visibilityState === "visible" && load();
-    const timer = setInterval(tick, POLL_MS);
-    document.addEventListener("visibilitychange", tick);
-    return () => {
-      clearInterval(timer);
-      document.removeEventListener("visibilitychange", tick);
-    };
-  }, [load]);
+  const load = useCallback(() => queryClient.refetchQueries({ queryKey }), [queryClient, queryKey]);
 
   /* ---------------------------- derived UI data --------------------------- */
   const data = useMemo(() => {
@@ -118,6 +104,24 @@ export function WorkspaceProvider({ children }) {
     [load],
   );
 
+  /** Low-risk changes keep working without a connection: they are saved here and sent when it returns. */
+  const requestFeedback = useCallback(
+    async (payload) => {
+      const queue = async () => {
+        await enqueue({ userId, type: "feedback.request", payload });
+        return { queued: true };
+      };
+      if (!verified || (typeof navigator !== "undefined" && navigator.onLine === false)) return queue();
+      try {
+        return await mutate(() => feedbackApi.request(payload));
+      } catch (error) {
+        if (networkDown(error)) return queue();
+        throw error;
+      }
+    },
+    [mutate, userId, verified],
+  );
+
   const actions = useMemo(
     () => ({
       refresh: load,
@@ -131,7 +135,7 @@ export function WorkspaceProvider({ children }) {
       deleteSubmission: (id) => mutate(() => submissionsApi.remove(apiIdOf("submissions", id))),
 
       /* ----- intern: feedback ----- */
-      requestFeedback: (payload) => mutate(() => feedbackApi.request(payload)),
+      requestFeedback,
       setFeedbackStatus: (id, status) => mutate(() => feedbackApi.setStatus(apiIdOf("feedback", id), status)),
       addSuggestion: (id, index) => mutate(() => feedbackApi.addSuggestion(apiIdOf("feedback", id), index)),
 
@@ -167,7 +171,7 @@ export function WorkspaceProvider({ children }) {
       deactivateUser: (id) => mutate(() => usersApi.deactivate(id)),
       resetPassword: (id, password) => usersApi.resetPassword(id, password),
     }),
-    [load, mutate, apiIdOf],
+    [load, mutate, apiIdOf, requestFeedback],
   );
 
   const value = useMemo(() => ({ ...data, ready, error, actions }), [data, ready, error, actions]);

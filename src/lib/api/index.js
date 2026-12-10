@@ -1,4 +1,15 @@
-export { apiClient, apiRequest, ApiError, authStorage, refreshSession, setAuthLostHandler, API_BASE_URL } from "./client";
+export {
+  apiClient,
+  apiRequest,
+  ApiError,
+  authStorage,
+  refreshSession,
+  getRefreshFailure,
+  idempotencyHeaders,
+  setAuthLostHandler,
+  API_BASE_URL,
+} from "./client";
+export { workspaceApi } from "./workspace";
 export { authApi } from "./auth";
 export { tasksApi } from "./tasks";
 export { submissionsApi } from "./submissions";

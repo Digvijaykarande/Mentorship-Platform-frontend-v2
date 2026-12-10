@@ -3,3 +3,15 @@
 
 [build.environment]
   NODE_VERSION = "22"
+
+# Make sure the service worker and manifest are always revalidated so updates reach people.
+[[headers]]
+  for = "/sw.js"
+  [headers.values]
+    Cache-Control = "no-cache, no-store, must-revalidate"
+    Service-Worker-Allowed = "/"
+
+[[headers]]
+  for = "/manifest.webmanifest"
+  [headers.values]
+    Cache-Control = "no-cache"

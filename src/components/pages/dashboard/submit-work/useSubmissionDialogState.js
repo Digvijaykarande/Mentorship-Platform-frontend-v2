@@ -1,6 +1,8 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { loadDraft, saveDraft } from "@/lib/offline/drafts";
 import { Send, Save, RefreshCcw } from "lucide-react";
 import { NO_TASK, getTypeMeta, resolveType } from "./constants";
 import {
@@ -44,6 +46,14 @@ export function useSubmissionDialogState({
   context,
   onSubmit,
 }) {
+  const { user } = useAuth();
+  const draftUserId = user?.id ?? user?._id;
+  // A new submission keeps an unsent draft on this device, so a refresh or lost connection loses nothing.
+  const [restored] = useState(() =>
+    mode === "create" && !submission && !context && presetTaskId == null && !presetTitle
+      ? loadDraft(draftUserId, "submission")
+      : null,
+  );
   const [base] = useState(() =>
     submission
       ? {
@@ -61,10 +71,10 @@ export function useSubmissionDialogState({
       ? [{ id: "__current", title: initial.taskTitle }, ...tasks]
       : tasks;
 
-  const [title, setTitle] = useState(initial?.title ?? presetTitle ?? "");
-  const [type, setType] = useState(resolveType(initial?.type ?? initialType));
+  const [title, setTitle] = useState(initial?.title ?? presetTitle ?? restored?.title ?? "");
+  const [type, setType] = useState(resolveType(initial?.type ?? restored?.type ?? initialType));
   const [taskId, setTaskId] = useState(() => {
-    const wanted = submission?.taskId ?? presetTaskId;
+    const wanted = submission?.taskId ?? presetTaskId ?? restored?.taskId;
     if (wanted != null) {
       const byId = taskOptions.find((t) => String(t.id) === String(wanted));
       if (byId) return String(byId.id);
@@ -73,14 +83,23 @@ export function useSubmissionDialogState({
     return match ? String(match.id) : NO_TASK;
   });
   const taskLocked = Boolean(context) || (mode !== "create" && submission?.taskId != null);
-  const [link, setLink] = useState(initial?.link ?? "");
-  const [notes, setNotes] = useState(initial?.notes ?? "");
+  const [link, setLink] = useState(initial?.link ?? restored?.link ?? "");
+  const [notes, setNotes] = useState(initial?.notes ?? restored?.notes ?? "");
   const [changeNote, setChangeNote] = useState("");
   const [files, setFiles] = useState(() =>
     (initial?.files ?? []).map((name) => ({ name })),
   );
   const [versionInput, setVersionInput] = useState(null);
   const [error, setError] = useState("");
+
+  useEffect(() => {
+    if (mode !== "create" || !draftUserId) return undefined;
+    const timer = setTimeout(
+      () => saveDraft(draftUserId, "submission", { title, type, taskId: taskId === NO_TASK ? "" : taskId, link, notes }),
+      600,
+    );
+    return () => clearTimeout(timer);
+  }, [mode, draftUserId, title, type, taskId, link, notes]);
 
   const activeType = getTypeMeta(type);
   const projectName = taskOptions.find((t) => String(t.id) === taskId)?.project || "";

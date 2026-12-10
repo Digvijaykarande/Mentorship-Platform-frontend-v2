@@ -4,6 +4,8 @@ import { useEffect, useState } from "react";
 import Link from "next/link";
 import { useRouter } from "next/navigation";
 import { homeFor, useAuth } from "@/lib/auth/AuthProvider";
+import { useBackendStatus } from "@/lib/useBackendStatus";
+import { ensureBackendReady, getBackendState } from "@/lib/warmup";
 import LoginBrandPanel from "./LoginBrandPanel";
 import LoginForm from "./LoginForm";
 import DemoCredentials from "./DemoCredentials";
@@ -25,6 +27,7 @@ export default function LoginPage() {
   const [errors, setErrors] = useState({});
   const [formError, setFormError] = useState("");
   const [loading, setLoading] = useState(false);
+  const backendStatus = useBackendStatus(); // starts waking the API as soon as this page opens
 
   useEffect(() => {
     document.title = "Sign in | Loyanox Mentor";
@@ -53,6 +56,8 @@ export default function LoginPage() {
     setLoading(true);
     setFormError("");
     try {
+      // If the server is still waking, wait for it instead of failing with a timeout.
+      if (getBackendState() === "waking") await ensureBackendReady();
       const user = await login({
         email: form.email.trim(),
         password: form.password,
@@ -119,7 +124,8 @@ export default function LoginPage() {
                 </p>
               </div>
 
-              <LoginForm onFill={fillDemo}
+              <LoginForm
+            serverWaking={backendStatus === "waking"} onFill={fillDemo}
                 form={form}
                 errors={errors}
                 formError={formError}

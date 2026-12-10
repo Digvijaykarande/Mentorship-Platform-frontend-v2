@@ -13,7 +13,12 @@ const poppins = Poppins({
 export const metadata = {
   title: "Loyanox Mentor — Internship & Mentorship Tracking",
   description: "Track internship tasks, progress and mentor feedback in one place.",
+  applicationName: "Loyanox Mentor",
+  icons: { icon: "/favicon.ico", apple: "/icons/apple-touch-icon.png" },
+  appleWebApp: { capable: true, title: "Loyanox", statusBarStyle: "default" },
 };
+
+export const viewport = { themeColor: "#2d5bff" };
 
 export default function RootLayout({ children }) {
   return (

@@ -1,5 +1,7 @@
 import { useMemo, useRef, useState, useEffect } from "react";
 import { uploadFile } from "@/lib/api";
+import { useAuth } from "@/lib/auth/AuthProvider";
+import { clearDraft } from "@/lib/offline/drafts";
 
 /** Files already stored keep their link; newly picked files are uploaded first. */
 async function buildFiles(form, existing = []) {
@@ -29,6 +31,7 @@ export function useSubmitWorkHandlers({
   resetFilters,
   setSelectedId,
 }) {
+  const { user: authUser } = useAuth();
   const [dialog, setDialog] = useState({
     open: false,
     mode: "create",
@@ -100,6 +103,7 @@ export function useSubmitWorkHandlers({
           taskId: form.taskId ?? null,
           stepId: dialog.preset?.stepId ?? null,
         });
+        clearDraft(authUser?.id ?? authUser?._id, "submission"); // sent, so the saved draft is no longer needed
         setSelectedId(submission.code);
         resetFilters();
         if (submission.stepId) {

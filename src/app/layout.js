@@ -18,7 +18,13 @@ export const metadata = {
   appleWebApp: { capable: true, title: "Loyanox", statusBarStyle: "default" },
 };
 
-export const viewport = { themeColor: "#2d5bff" };
+// Colours the installed app's title bar / browser UI so it blends with the page instead of showing a blue strip.
+export const viewport = {
+  themeColor: [
+    { media: "(prefers-color-scheme: light)", color: "#ffffff" },
+    { media: "(prefers-color-scheme: dark)", color: "#0b1120" },
+  ],
+};
 
 export default function RootLayout({ children }) {
   return (

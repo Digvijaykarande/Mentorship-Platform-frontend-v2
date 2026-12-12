@@ -9,17 +9,11 @@
  *   `apiRequest` returns { data, meta } when pagination/meta is needed.
  */
 
-// In production the browser talks to "/api" on this site's own domain; next.config.mjs proxies it to
-// the backend. That keeps the refresh-token cookie first-party, so it survives a page reload
-// (browsers block third-party cookies between e.g. *.netlify.app and *.onrender.com).
-const DEFAULT_API_URL =
-  process.env.NODE_ENV === "production" ? "/api" : "http://localhost:5000/api";
-const rawBase = (process.env.NEXT_PUBLIC_API_URL || DEFAULT_API_URL).replace(
-  /\/+$/,
-  "",
-);
-// Always end with /api, whatever the env value is (also removes a stray trailing slash).
-export const API_BASE_URL = /\/api$/.test(rawBase) ? rawBase : `${rawBase}/api`;
+// Always talk to "/api" on this site's own origin; next.config.mjs proxies it to the backend.
+// Keeping requests same-origin ensures the httpOnly refresh-token cookie is first-party in both
+// development and production so it survives a page reload (browsers block third-party cookies
+// across different domains such as localhost / *.netlify.app and *.onrender.com).
+export const API_BASE_URL = "/api";
 
 export class ApiError extends Error {
   constructor(message, status = 500, { code, details } = {}) {

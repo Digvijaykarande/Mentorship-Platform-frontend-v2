@@ -155,14 +155,18 @@ export default function DashboardSidebar() {
       <SidebarHeader className="h-14 shrink-0 border-b border-slate-200/60 bg-white/90 px-3 dark:border-slate-700/60 dark:bg-slate-900/80 group-data-[collapsible=icon]:px-2">
         <div className="flex h-full items-center justify-between group-data-[collapsible=icon]:justify-center">
           <div className="flex items-center gap-2.5">
+            <a href="/">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-gradient-to-br from-slate-800 to-slate-950 text-sm font-bold text-white shadow-sm dark:from-slate-200 dark:to-slate-300 dark:text-slate-950">
               L
             </div>
+            </a>
 
             <div className="group-data-[collapsible=icon]:hidden">
+            <a href="/">
               <p className="text-sm font-bold tracking-tight text-slate-950 dark:text-white">
                 Loyanox
               </p>
+              </a>
               <p className="mt-0.5 text-[9px] text-slate-400 dark:text-slate-500">
                 Intern Platform
               </p>

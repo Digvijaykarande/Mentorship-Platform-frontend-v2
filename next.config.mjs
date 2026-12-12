@@ -10,10 +10,13 @@ const securityHeaders = [
 // Backend the "/api/*" proxy forwards to (server-side only, no trailing slash, no "/api").
 const BACKEND_URL = (
   process.env.BACKEND_URL ||
+  process.env.NEXT_PUBLIC_API_URL ||
   (process.env.NODE_ENV === "production"
     ? "https://mentorship-platform-backend-v2.onrender.com"
     : "http://localhost:5000")
-).replace(/\/$/, "");
+)
+  .replace(/\/+$/, "")
+  .replace(/\/api$/, "");
 
 const nextConfig = {
   poweredByHeader: false,
